@@ -1,26 +1,27 @@
 import "./App.css";
 import { useState, useEffect } from "react";
+import { useFetch } from "./hooks/useFetch";
 
 function App() {
   const urlBase = "http://localhost:3000/products";
 
   const [products, setProducts] = useState([]);
+
+  const { data: items } = useFetch(urlBase);
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
 
   // Resgatando dados
 
-  useEffect(() => {
-    async function fetchData() {
-      const res = await fetch(urlBase);
-      const data = await res.json();
-      setProducts(data);
-    }
-
-    fetchData();
-  }, []);
-
-  console.log(products);
+  //useEffect(() => {
+  //  async function fetchData() {
+  //    const res = await fetch(urlBase);
+  //    const data = await res.json();
+  //    setProducts(data);
+  //  }
+  //
+  //  fetchData();
+  //}, []);
 
   // Add Produtos
 
@@ -39,6 +40,14 @@ function App() {
       },
       body: JSON.stringify(product),
     });
+
+    // Carregamento dinamico
+    const addedProduct = await res.json();
+
+    setProducts((prevProduct) => [...prevProduct, addedProduct]);
+
+    setName("");
+    setPrice("");
   };
 
   // Carregamento dinamico
@@ -48,11 +57,12 @@ function App() {
       <div>
         <h1>Lista de Produtos</h1>
         <ul>
-          {products.map((product, index) => (
-            <li key={index}>
-              {product.name} - R$ {product.price}
-            </li>
-          ))}
+          {items &&
+            items.map((product, index) => (
+              <li key={index}>
+                {product.name} - R$ {product.price}
+              </li>
+            ))}
         </ul>
       </div>
 
